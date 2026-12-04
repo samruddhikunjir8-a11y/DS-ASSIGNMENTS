@@ -1,0 +1,262 @@
+
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <climits>
+using namespace std;
+
+#define V 5
+
+string location[V] = {
+    "Warehouse", "Center1", "Center2",
+    "Center3", "Center4"
+};
+
+// Display Delivery Network
+void displayGraph(int graph[V][V]) {
+    cout << "\nDelivery Network:\n";
+
+    for (int i = 0; i < V; i++) {
+        for (int j = 0; j < V; j++)
+            cout << graph[i][j] << " ";
+
+        cout << endl;
+    }
+}
+
+// BFS Traversal
+void BFS(int graph[V][V], int start) {
+    bool visited[V] = {false};
+    queue<int> q;
+
+    visited[start] = true;
+    q.push(start);
+
+    cout << "\nReachable Locations: ";
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+
+        cout << location[u] << " ";
+
+        for (int i = 0; i < V; i++) {
+            if (graph[u][i] > 0 && !visited[i]) {
+                visited[i] = true;
+                q.push(i);
+            }
+        }
+    }
+}
+
+// DFS Traversal
+void DFS(int graph[V][V], int start,
+         bool visited[V]) {
+
+    visited[start] = true;
+    cout << location[start] << " ";
+
+    for (int i = 0; i < V; i++) {
+        if (graph[start][i] > 0 && !visited[i])
+            DFS(graph, i, visited);
+    }
+}
+
+// Dijkstra Algorithm
+void dijkstra(int graph[V][V], int start, int end) {
+    int dist[V];
+    bool visited[V] = {false};
+    int parent[V];
+
+    for (int i = 0; i < V; i++) {
+        dist[i] = INT_MAX;
+        parent[i] = -1;
+    }
+
+    dist[start] = 0;
+
+    for (int count = 0; count < V - 1; count++) {
+        int u = -1;
+
+        for (int i = 0; i < V; i++) {
+            if (!visited[i] &&
+                (u == -1 || dist[i] < dist[u]))
+                u = i;
+        }
+
+        if (u == -1 || dist[u] == INT_MAX)
+            break;
+
+        visited[u] = true;
+
+        for (int v = 0; v < V; v++) {
+            if (graph[u][v] > 0 && !visited[v] &&
+                dist[u] != INT_MAX &&
+                dist[u] + graph[u][v] < dist[v]) {
+
+                dist[v] = dist[u] + graph[u][v];
+                parent[v] = u;
+            }
+        }
+    }
+
+    if (dist[end] == INT_MAX) {
+        cout << "\nNo delivery route available!";
+        return;
+    }
+
+    cout << "\nShortest Delivery Distance: " << dist[end];
+    cout << "\nDelivery Route: ";
+
+    vector<int> path;
+
+    for (int v = end; v != -1; v = parent[v])
+        path.push_back(v);
+
+    for (int i = path.size() - 1; i >= 0; i--) {
+        cout << location[path[i]];
+
+        if (i > 0)
+            cout << " -> ";
+    }
+}
+
+// Prim's Algorithm
+void prim(int graph[V][V]) {
+    int key[V];
+    bool mst[V] = {false};
+    int parent[V];
+
+    for (int i = 0; i < V; i++) {
+        key[i] = INT_MAX;
+        parent[i] = -1;
+    }
+
+    key[0] = 0;
+    int totalCost = 0;
+
+    cout << "\nMinimum Cost Transportation Network:\n";
+
+    for (int count = 0; count < V; count++) {
+        int u = -1;
+
+        for (int i = 0; i < V; i++) {
+            if (!mst[i] &&
+                (u == -1 || key[i] < key[u]))
+                u = i;
+        }
+
+        if (u == -1 || key[u] == INT_MAX) {
+            cout << "Network is disconnected!";
+            return;
+        }
+
+        mst[u] = true;
+
+        if (parent[u] != -1) {
+            cout << location[parent[u]] << " - "
+                 << location[u] << " : "
+                 << graph[u][parent[u]] << endl;
+
+            totalCost += graph[u][parent[u]];
+        }
+
+        for (int v = 0; v < V; v++) {
+            if (graph[u][v] > 0 && !mst[v] &&
+                graph[u][v] < key[v]) {
+
+                key[v] = graph[u][v];
+                parent[v] = u;
+            }
+        }
+    }
+
+    cout << "Total Minimum Cost: " << totalCost;
+}
+
+int main() {
+
+    // Adjacency Matrix
+    int graph[V][V] = {
+        {0, 10, 20, 0, 0},
+        {10, 0, 5, 15, 0},
+        {20, 5, 0, 8, 12},
+        {0, 15, 8, 0, 6},
+        {0, 0, 12, 6, 0}
+    };
+
+    int choice, start, end;
+
+    do {
+        cout << "\n\n--- COURIER DELIVERY ROUTE SYSTEM ---";
+        cout << "\n1. Display Delivery Network";
+        cout << "\n2. BFS - Reachable Locations";
+        cout << "\n3. DFS - Explore Routes";
+        cout << "\n4. Shortest Route (Dijkstra)";
+        cout << "\n5. Minimum Cost Network (Prim)";
+        cout << "\n6. Exit";
+
+        cout << "\nEnter Choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+            case 1:
+                displayGraph(graph);
+                break;
+
+            case 2:
+                cout << "Enter Starting Location (0-4): ";
+                cin >> start;
+
+                if (start >= 0 && start < V)
+                    BFS(graph, start);
+                else
+                    cout << "Invalid Location!";
+                break;
+
+            case 3: {
+                cout << "Enter Starting Location (0-4): ";
+                cin >> start;
+
+                if (start >= 0 && start < V) {
+                    bool visited[V] = {false};
+
+                    cout << "\nDFS Traversal: ";
+                    DFS(graph, start, visited);
+                }
+                else
+                    cout << "Invalid Location!";
+                break;
+            }
+
+            case 4:
+                cout << "Enter Source Location (0-4): ";
+                cin >> start;
+
+                cout << "Enter Destination Location (0-4): ";
+                cin >> end;
+
+                if (start >= 0 && start < V &&
+                    end >= 0 && end < V)
+                    dijkstra(graph, start, end);
+                else
+                    cout << "Invalid Location!";
+                break;
+
+            case 5:
+                prim(graph);
+                break;
+
+            case 6:
+                cout << "Exiting System...";
+                break;
+
+            default:
+                cout << "Invalid Choice!";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
