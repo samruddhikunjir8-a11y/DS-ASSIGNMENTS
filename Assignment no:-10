@@ -1,0 +1,214 @@
+
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+
+// Tree Node for folders
+struct Folder {
+    string name;
+    Folder* left;
+    Folder* right;
+
+    Folder(string n) {
+        name = n;
+        left = right = NULL;
+    }
+};
+
+// BST Node for files
+struct File {
+    int id;
+    string name;
+    File* left;
+    File* right;
+
+    File(int i, string n) {
+        id = i;
+        name = n;
+        left = right = NULL;
+    }
+};
+
+// Create folder
+void displayTree(Folder* root) {
+    if (root == NULL) return;
+
+    cout << root->name << " ";
+    displayTree(root->left);
+    displayTree(root->right);
+}
+
+// Preorder Traversal
+void preorder(Folder* root) {
+    if (root == NULL) return;
+    cout << root->name << " ";
+    preorder(root->left);
+    preorder(root->right);
+}
+
+// Inorder Traversal
+void inorder(Folder* root) {
+    if (root == NULL) return;
+    inorder(root->left);
+    cout << root->name << " ";
+    inorder(root->right);
+}
+
+// Postorder Traversal
+void postorder(Folder* root) {
+    if (root == NULL) return;
+    postorder(root->left);
+    postorder(root->right);
+    cout << root->name << " ";
+}
+
+// Level Order Traversal
+void levelorder(Folder* root) {
+    if (root == NULL) return;
+
+    queue<Folder*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        Folder* temp = q.front();
+        q.pop();
+
+        cout << temp->name << " ";
+
+        if (temp->left) q.push(temp->left);
+        if (temp->right) q.push(temp->right);
+    }
+}
+
+// Insert file in BST
+File* insertFile(File* root, int id, string name) {
+    if (root == NULL)
+        return new File(id, name);
+
+    if (id < root->id)
+        root->left = insertFile(root->left, id, name);
+    else if (id > root->id)
+        root->right = insertFile(root->right, id, name);
+
+    return root;
+}
+
+// Search file in BST
+void searchFile(File* root, int id) {
+    if (root == NULL) {
+        cout << "File not found!";
+        return;
+    }
+
+    if (root->id == id) {
+        cout << "File Found: " << root->name;
+        return;
+    }
+
+    if (id < root->id)
+        searchFile(root->left, id);
+    else
+        searchFile(root->right, id);
+}
+
+// Display all files
+void displayFiles(File* root) {
+    if (root == NULL) return;
+
+    displayFiles(root->left);
+    cout << root->id << " - " << root->name << endl;
+    displayFiles(root->right);
+}
+
+int main() {
+
+    // Creating directory tree
+    Folder* root = new Folder("Root");
+    root->left = new Folder("Documents");
+    root->right = new Folder("Pictures");
+    root->left->left = new Folder("College");
+    root->left->right = new Folder("Projects");
+
+    // Creating file BST
+    File* files = NULL;
+    files = insertFile(files, 30, "Notes.txt");
+    files = insertFile(files, 20, "Assignment.pdf");
+    files = insertFile(files, 40, "Photo.jpg");
+
+    // Max Heap for priority tasks
+    priority_queue<int> tasks;
+    tasks.push(3);
+    tasks.push(5);
+    tasks.push(1);
+
+    int choice, id;
+
+    do {
+        cout << "\n\n--- SMART FILE MANAGEMENT SYSTEM ---";
+        cout << "\n1. Display Directory";
+        cout << "\n2. Preorder Traversal";
+        cout << "\n3. Inorder Traversal";
+        cout << "\n4. Postorder Traversal";
+        cout << "\n5. Levelorder Traversal";
+        cout << "\n6. Display Files";
+        cout << "\n7. Search File";
+        cout << "\n8. Execute High Priority Task";
+        cout << "\n9. Exit";
+
+        cout << "\nEnter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+            case 1:
+                displayTree(root);
+                break;
+
+            case 2:
+                preorder(root);
+                break;
+
+            case 3:
+                inorder(root);
+                break;
+
+            case 4:
+                postorder(root);
+                break;
+
+            case 5:
+                levelorder(root);
+                break;
+
+            case 6:
+                displayFiles(files);
+                break;
+
+            case 7:
+                cout << "Enter File ID: ";
+                cin >> id;
+                searchFile(files, id);
+                break;
+
+            case 8:
+                if (!tasks.empty()) {
+                    cout << "Executing Task Priority: "
+                         << tasks.top();
+                    tasks.pop();
+                } else {
+                    cout << "No tasks available!";
+                }
+                break;
+
+            case 9:
+                cout << "Exiting System...";
+                break;
+
+            default:
+                cout << "Invalid Choice!";
+        }
+
+    } while (choice != 9);
+
+    return 0;
+}
