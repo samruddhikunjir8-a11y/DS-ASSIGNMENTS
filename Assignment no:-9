@@ -1,0 +1,285 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Student {
+    int roll;
+    string name;
+    string course;
+    Student* next;
+};
+
+const int SIZE = 10;
+
+class University {
+    Student* head;
+    Student* hashTable[SIZE];
+
+    int hashFunction(int roll) {
+        return roll % SIZE;
+    }
+
+public:
+    University() {
+        head = NULL;
+
+        for (int i = 0; i < SIZE; i++)
+            hashTable[i] = NULL;
+    }
+
+    // Register new student
+    void registerStudent(int roll, string name) {
+
+        if (searchStudent(roll) != NULL) {
+            cout << "Roll Number already exists!\n";
+            return;
+        }
+
+        Student* s = new Student{roll, name, "Not Enrolled", head};
+        head = s;
+
+        int index = hashFunction(roll);
+
+        Student* temp = new Student{roll, name, "Not Enrolled",
+                                     hashTable[index]};
+        hashTable[index] = temp;
+
+        cout << "Student registered successfully!\n";
+    }
+
+    // Search student using Hash Table
+    Student* searchStudent(int roll) {
+        int index = hashFunction(roll);
+        Student* temp = hashTable[index];
+
+        while (temp != NULL) {
+            if (temp->roll == roll)
+                return temp;
+
+            temp = temp->next;
+        }
+
+        return NULL;
+    }
+
+    // Update student information
+    void updateStudent(int roll) {
+        Student* s = searchStudent(roll);
+
+        if (s == NULL) {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        cout << "Enter new name: ";
+        cin >> s->name;
+
+        Student* temp = head;
+
+        while (temp != NULL) {
+            if (temp->roll == roll) {
+                temp->name = s->name;
+                break;
+            }
+            temp = temp->next;
+        }
+
+        cout << "Student information updated!\n";
+    }
+
+    // Enroll student in course
+    void enrollCourse(int roll) {
+        Student* s = searchStudent(roll);
+
+        if (s == NULL) {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        cout << "Enter course name: ";
+        cin >> s->course;
+
+        Student* temp = head;
+
+        while (temp != NULL) {
+            if (temp->roll == roll) {
+                temp->course = s->course;
+                break;
+            }
+            temp = temp->next;
+        }
+
+        cout << "Course enrolled successfully!\n";
+    }
+
+    // Withdraw student from course
+    void withdrawCourse(int roll) {
+        Student* s = searchStudent(roll);
+
+        if (s == NULL) {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        s->course = "Not Enrolled";
+
+        Student* temp = head;
+
+        while (temp != NULL) {
+            if (temp->roll == roll) {
+                temp->course = "Not Enrolled";
+                break;
+            }
+            temp = temp->next;
+        }
+
+        cout << "Course withdrawn successfully!\n";
+    }
+
+    // Remove student record
+    void removeStudent(int roll) {
+        Student* temp = head;
+        Student* prev = NULL;
+
+        while (temp != NULL && temp->roll != roll) {
+            prev = temp;
+            temp = temp->next;
+        }
+
+        if (temp == NULL) {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        if (prev == NULL)
+            head = temp->next;
+        else
+            prev->next = temp->next;
+
+        int index = hashFunction(roll);
+        Student* h = hashTable[index];
+        Student* hp = NULL;
+
+        while (h != NULL && h->roll != roll) {
+            hp = h;
+            h = h->next;
+        }
+
+        if (hp == NULL)
+            hashTable[index] = h->next;
+        else
+            hp->next = h->next;
+
+        delete h;
+        delete temp;
+
+        cout << "Student record removed successfully!\n";
+    }
+
+    // Display all students
+    void displayStudents() {
+        Student* temp = head;
+
+        if (temp == NULL) {
+            cout << "No student records available.\n";
+            return;
+        }
+
+        cout << "\n--- Student Records ---\n";
+
+        while (temp != NULL) {
+            cout << "Roll Number: " << temp->roll << endl;
+            cout << "Name: " << temp->name << endl;
+            cout << "Course: " << temp->course << endl;
+            cout << "-------------------\n";
+
+            temp = temp->next;
+        }
+    }
+};
+
+int main() {
+    University u;
+    int choice, roll;
+    string name;
+
+    do {
+        cout << "\n===== UNIVERSITY MANAGEMENT SYSTEM =====\n";
+        cout << "1. Register Student\n";
+        cout << "2. Update Student\n";
+        cout << "3. Enroll Course\n";
+        cout << "4. Withdraw Course\n";
+        cout << "5. Remove Student\n";
+        cout << "6. Display Students\n";
+        cout << "7. Search Student\n";
+        cout << "8. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            cout << "Enter Student Name: ";
+            cin >> name;
+            u.registerStudent(roll, name);
+            break;
+
+        case 2:
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            u.updateStudent(roll);
+            break;
+
+        case 3:
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            u.enrollCourse(roll);
+            break;
+
+        case 4:
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            u.withdrawCourse(roll);
+            break;
+
+        case 5:
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            u.removeStudent(roll);
+            break;
+
+        case 6:
+            u.displayStudents();
+            break;
+
+        case 7: {
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+
+            Student* s = u.searchStudent(roll);
+
+            if (s != NULL) {
+                cout << "Student Found!\n";
+                cout << "Name: " << s->name << endl;
+                cout << "Course: " << s->course << endl;
+            } else {
+                cout << "Student not found!\n";
+            }
+            break;
+        }
+
+        case 8:
+            cout << "Exiting system...\n";
+            break;
+
+        default:
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 8);
+
+    return 0;
+}
