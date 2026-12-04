@@ -1,0 +1,239 @@
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct Product {
+    int id;
+    string name;
+    float price;
+    int quantity;
+    Product* next;
+};
+
+const int SIZE = 10;
+
+class Inventory {
+    Product* head;
+    Product* hashTable[SIZE];
+
+    int hashFunction(int id) {
+        return id % SIZE;
+    }
+
+public:
+    Inventory() {
+        head = NULL;
+
+        for (int i = 0; i < SIZE; i++)
+            hashTable[i] = NULL;
+    }
+
+    // Add new product
+    void addProduct(int id, string name, float price, int quantity) {
+
+        if (searchProduct(id) != NULL) {
+            cout << "Product ID already exists!\n";
+            return;
+        }
+
+        Product* p = new Product{id, name, price, quantity, head};
+        head = p;
+
+        int index = hashFunction(id);
+
+        Product* temp = new Product{id, name, price, quantity,
+                                     hashTable[index]};
+        hashTable[index] = temp;
+
+        cout << "Product added successfully!\n";
+    }
+
+    // Search product using Hash Table
+    Product* searchProduct(int id) {
+        int index = hashFunction(id);
+        Product* temp = hashTable[index];
+
+        while (temp != NULL) {
+            if (temp->id == id)
+                return temp;
+
+            temp = temp->next;
+        }
+
+        return NULL;
+    }
+
+    // Update product details
+    void updateProduct(int id) {
+        Product* p = searchProduct(id);
+
+        if (p == NULL) {
+            cout << "Product not found!\n";
+            return;
+        }
+
+        cout << "Enter new product name: ";
+        cin >> p->name;
+
+        cout << "Enter new price: ";
+        cin >> p->price;
+
+        cout << "Enter new quantity: ";
+        cin >> p->quantity;
+
+        Product* temp = head;
+
+        while (temp != NULL) {
+            if (temp->id == id) {
+                temp->name = p->name;
+                temp->price = p->price;
+                temp->quantity = p->quantity;
+                break;
+            }
+            temp = temp->next;
+        }
+
+        cout << "Product updated successfully!\n";
+    }
+
+    // Remove discontinued product
+    void removeProduct(int id) {
+        Product* temp = head;
+        Product* prev = NULL;
+
+        while (temp != NULL && temp->id != id) {
+            prev = temp;
+            temp = temp->next;
+        }
+
+        if (temp == NULL) {
+            cout << "Product not found!\n";
+            return;
+        }
+
+        if (prev == NULL)
+            head = temp->next;
+        else
+            prev->next = temp->next;
+
+        int index = hashFunction(id);
+        Product* h = hashTable[index];
+        Product* hp = NULL;
+
+        while (h != NULL && h->id != id) {
+            hp = h;
+            h = h->next;
+        }
+
+        if (hp == NULL)
+            hashTable[index] = h->next;
+        else
+            hp->next = h->next;
+
+        delete h;
+        delete temp;
+
+        cout << "Product removed successfully!\n";
+    }
+
+    // Display all products
+    void displayProducts() {
+        Product* temp = head;
+
+        if (temp == NULL) {
+            cout << "No products available.\n";
+            return;
+        }
+
+        cout << "\n--- Product Catalog ---\n";
+
+        while (temp != NULL) {
+            cout << "Product ID: " << temp->id << endl;
+            cout << "Name: " << temp->name << endl;
+            cout << "Price: Rs. " << temp->price << endl;
+            cout << "Quantity: " << temp->quantity << endl;
+            cout << "-------------------\n";
+
+            temp = temp->next;
+        }
+    }
+};
+
+int main() {
+    Inventory obj;
+    int choice, id, quantity;
+    string name;
+    float price;
+
+    do {
+        cout << "\n===== E-COMMERCE INVENTORY SYSTEM =====\n";
+        cout << "1. Add Product\n";
+        cout << "2. Update Product\n";
+        cout << "3. Remove Product\n";
+        cout << "4. Display Products\n";
+        cout << "5. Search Product\n";
+        cout << "6. Exit\n";
+
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter Product ID: ";
+            cin >> id;
+            cout << "Enter Product Name: ";
+            cin >> name;
+            cout << "Enter Price: ";
+            cin >> price;
+            cout << "Enter Quantity: ";
+            cin >> quantity;
+
+            obj.addProduct(id, name, price, quantity);
+            break;
+
+        case 2:
+            cout << "Enter Product ID: ";
+            cin >> id;
+            obj.updateProduct(id);
+            break;
+
+        case 3:
+            cout << "Enter Product ID: ";
+            cin >> id;
+            obj.removeProduct(id);
+            break;
+
+        case 4:
+            obj.displayProducts();
+            break;
+
+        case 5: {
+            cout << "Enter Product ID: ";
+            cin >> id;
+
+            Product* p = obj.searchProduct(id);
+
+            if (p != NULL) {
+                cout << "Product Found!\n";
+                cout << "Name: " << p->name << endl;
+                cout << "Price: Rs. " << p->price << endl;
+                cout << "Quantity: " << p->quantity << endl;
+            } else {
+                cout << "Product not found!\n";
+            }
+            break;
+        }
+
+        case 6:
+            cout << "Exiting system...\n";
+            break;
+
+        default:
+            cout << "Invalid choice!\n";
+        }
+
+    } while (choice != 6);
+
+    return 0;
+}
